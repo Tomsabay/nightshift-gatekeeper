@@ -81,3 +81,22 @@ export function applyCreditNote(invoiceSummary, creditCents) {
     netTotalCents: invoiceSummary.totalCents - creditCents,
   };
 }
+
+export function formatInvoiceCsvRow(fields) {
+  if (!Array.isArray(fields) || fields.length === 0) {
+    throw new Error('fields must be a non-empty array');
+  }
+  return fields.map((field) => {
+    if (field === null || field === undefined) {
+      return '';
+    }
+    let str = String(field);
+    if (/^[=+\-@]/.test(str)) {
+      str = `'${str}`;
+    }
+    if (/[",\n\r]/.test(str)) {
+      str = `"${str.replace(/"/g, '""')}"`;
+    }
+    return str;
+  }).join(',');
+}
