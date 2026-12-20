@@ -1,0 +1,66 @@
+[
+  {
+    "id": "T-001",
+    "title": "Add applyCreditNote in invoice-calculator.mjs with non-negative validation & tests",
+    "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add applyCreditNote(invoiceSummary, creditCents) to packages/ledger-service/src/invoice-calculator.mjs. Validate that creditCents is non-negative and does not exceed invoice total remaining balance. Add thorough unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-002",
+    "title": "Add isWebhookTimestampFresh replay-protection helper in webhook-retry.mjs & tests",
+    "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) in packages/ledger-service/src/webhook-retry.mjs to validate webhook timestamp freshness against replay attacks. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-003",
+    "title": "Add formatInvoiceCsvRow CSV-injection-safe formatter in invoice-calculator.mjs & tests",
+    "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add formatInvoiceCsvRow(invoiceRecord) in packages/ledger-service/src/invoice-calculator.mjs that prefixes leading =, +, -, @ with single quote and escapes commas and quotes. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-004",
+    "title": "Add getTenantQuotaStats and evictIdleTenants memory-leak guard in rate-limiter.mjs & tests",
+    "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add getTenantQuotaStats(tenantId) and evictIdleTenants(maxIdleMs) in packages/ledger-service/src/rate-limiter.mjs to prevent memory leaks from inactive tenants. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-005",
+    "title": "Add summarizeDeliveryBatch returning delivery outcomes summary in webhook-retry.mjs & tests",
+    "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add summarizeDeliveryBatch(outcomes) in packages/ledger-service/src/webhook-retry.mjs returning { total, delivered, retry, deadLetter, successRate }. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-006",
+    "title": "Add computeLatencyPercentiles returning p50, p95, p99 in rate-limiter.mjs & tests",
+    "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add computeLatencyPercentiles(samplesMs) in packages/ledger-service/src/rate-limiter.mjs returning { p50, p95, p99, count }. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-007",
+    "title": "Add splitInvoiceEvenly exact penny-preserving split in invoice-calculator.mjs & tests",
+    "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add splitInvoiceEvenly(totalCents, parts) in packages/ledger-service/src/invoice-calculator.mjs ensuring exact penny preservation with remainder distributed +1 cent to earliest parts. Add unit tests.",
+    "status": "open"
+  },
+  {
+    "id": "T-008",
+    "title": "Add canonicalizeWebhookHeaders normalizing headers and rejecting CRLF in webhook-retry.mjs & tests",
+    "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
+    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
+    "prompt": "Add canonicalizeWebhookHeaders(headers) in packages/ledger-service/src/webhook-retry.mjs that lowercases keys, trims values, and rejects CRLF header injection. Add unit tests.",
+    "status": "open"
+  }
+]

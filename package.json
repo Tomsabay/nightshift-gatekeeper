@@ -1,0 +1,18 @@
+{
+  "name": "nightshift-gatekeeper",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Unattended overnight code-quality & tech-debt crew built with Tirion, orchestrated by crash-safe Omega workflows, and gated by SonarQube Cloud.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:coverage": "node -e \"require('node:fs').mkdirSync('coverage',{recursive:true})\" && node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-reporter-destination=stdout test/*.test.mjs",
+    "shift": "node src/nightshift-runner.mjs",
+    "pull-the-plug-test": "node scripts/pull-the-plug-test.mjs",
+    "morning-report": "node src/morning-report.mjs"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "^1.8.3",
+    "@sonar/scan": "^5.1.0"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,159 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { calculateInvoiceTotal, computeIdempotencyKey } from '../packages/ledger-service/src/invoice-calculator.mjs';
+import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature } from '../packages/ledger-service/src/webhook-retry.mjs';
+import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
+
+test('Invoice Calculator: calculateInvoiceTotal', async (t) => {
+  await t.test('basic calculation without discount or tax', () => {
+    const items = [
+      { unitPriceCents: 1000, quantity: 2 },
+      { unitPriceCents: 500, quantity: 1 },
+    ];
+    const res = calculateInvoiceTotal(items);
+    assert.deepEqual(res, {
+      subtotalCents: 2500,
+      discountCents: 0,
+      taxCents: 0,
+      totalCents: 2500,
+    });
+  });
+
+  await t.test('calculation with discount and tax', () => {
+    const items = [{ unitPriceCents: 10000, quantity: 1 }];
+    const res = calculateInvoiceTotal(items, { discountPercent: 10, taxRate: 0.2 });
+    // subtotal = 10000
+    // discount 10% = 1000 -> discountedSubtotal = 9000
+    // tax 20% = 1800 -> total = 10800
+    assert.deepEqual(res, {
+      subtotalCents: 10000,
+      discountCents: 1000,
+      taxCents: 1800,
+      totalCents: 10800,
+    });
+  });
+
+  await t.test('validation errors', () => {
+    assert.throws(() => calculateInvoiceTotal([]), /Items must be a non-empty array/);
+    assert.throws(() => calculateInvoiceTotal([{ unitPriceCents: -1, quantity: 1 }]), /unitPriceCents must be a non-negative integer/);
+    assert.throws(() => calculateInvoiceTotal([{ unitPriceCents: 100, quantity: -1 }]), /quantity must be a non-negative integer/);
+    assert.throws(() => calculateInvoiceTotal([{ unitPriceCents: 100, quantity: 1 }], { discountPercent: 60 }), /discountPercent must be between 0 and 50/);
+    assert.throws(() => calculateInvoiceTotal([{ unitPriceCents: 100, quantity: 1 }], { taxRate: 0.4 }), /taxRate must be between 0 and 0.3/);
+  });
+});
+
+test('Invoice Calculator: computeIdempotencyKey', async (t) => {
+  await t.test('computes consistent sha256 hex digest', () => {
+    const key1 = computeIdempotencyKey('tenant_1', 'order_123', 5000);
+    const key2 = computeIdempotencyKey('tenant_1', 'order_123', 5000);
+    const key3 = computeIdempotencyKey('tenant_2', 'order_123', 5000);
+
+    assert.equal(typeof key1, 'string');
+    assert.equal(key1.length, 64);
+    assert.equal(key1, key2);
+    assert.notEqual(key1, key3);
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => computeIdempotencyKey('', 'order_1', 100), /tenantId must be a non-empty string/);
+    assert.throws(() => computeIdempotencyKey('tenant_1', '', 100), /orderId must be a non-empty string/);
+    assert.throws(() => computeIdempotencyKey('tenant_1', 'order_1', -1), /totalCents must be a non-negative integer/);
+  });
+});
+
+test('Webhook Retry: computeBackoffMs', async (t) => {
+  await t.test('computes deterministic capped exponential backoff', () => {
+    assert.equal(computeBackoffMs(1, 1000, 60000), 1000);
+    assert.equal(computeBackoffMs(2, 1000, 60000), 2000);
+    assert.equal(computeBackoffMs(3, 1000, 60000), 4000);
+    assert.equal(computeBackoffMs(10, 1000, 60000), 60000); // capped at maxMs
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => computeBackoffMs(0), /attempt must be an integer >= 1/);
+    assert.throws(() => computeBackoffMs(1, -1), /baseMs must be a non-negative integer/);
+    assert.throws(() => computeBackoffMs(1, 1000, -1), /maxMs must be a non-negative integer/);
+  });
+});
+
+test('Webhook Retry: classifyDeliveryOutcome', async (t) => {
+  await t.test('classifies correctly', () => {
+    assert.equal(classifyDeliveryOutcome(200, 1, 3), 'delivered');
+    assert.equal(classifyDeliveryOutcome(201, 2, 3), 'delivered');
+    assert.equal(classifyDeliveryOutcome(500, 1, 3), 'retry');
+    assert.equal(classifyDeliveryOutcome(500, 3, 3), 'dead_letter');
+    assert.equal(classifyDeliveryOutcome(400, 1, 3), 'dead_letter');
+    assert.equal(classifyDeliveryOutcome(429, 1, 3), 'retry');
+    assert.equal(classifyDeliveryOutcome(408, 1, 3), 'retry');
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => classifyDeliveryOutcome(99, 1, 3), /statusCode must be a valid HTTP status code/);
+    assert.throws(() => classifyDeliveryOutcome(200, 0, 3), /attempt must be an integer >= 1/);
+    assert.throws(() => classifyDeliveryOutcome(200, 1, 0), /maxAttempts must be an integer >= 1/);
+  });
+});
+
+test('Webhook Retry: verifyWebhookSignature', async (t) => {
+  await t.test('verifies correct HMAC signature with timingSafeEqual', () => {
+    const payload = '{"event":"charge.succeeded"}';
+    const secret = 'whsec_testsecret';
+    import('node:crypto').then((crypto) => {
+      const sig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+      assert.equal(verifyWebhookSignature(payload, secret, sig), true);
+      assert.equal(verifyWebhookSignature(payload, secret, 'invalid_sig'), false);
+    });
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => verifyWebhookSignature(123, 'secret', 'sig'), /payload must be string or Buffer/);
+    assert.throws(() => verifyWebhookSignature('payload', '', 'sig'), /secret must be a non-empty string/);
+  });
+});
+
+test('Rate Limiter: createTokenBucketLimiter', async (t) => {
+  await t.test('allows and refills tokens with injected clock', () => {
+    let currentTime = 1000000;
+    const nowFn = () => currentTime;
+
+    const limiter = createTokenBucketLimiter({
+      capacity: 5,
+      refillPerSec: 2, // 2 tokens per second -> 2 tokens per 1000ms
+      nowFn,
+    });
+
+    // Initial check remaining
+    assert.equal(limiter.getRemaining('tenant_a'), 5);
+
+    // Allow cost 3
+    assert.equal(limiter.allow('tenant_a', 3), true);
+    assert.equal(limiter.getRemaining('tenant_a'), 2);
+
+    // Allow another 3 should fail (only 2 left)
+    assert.equal(limiter.allow('tenant_a', 3), false);
+
+    // Advance time by 1000ms (1 second) -> adds 2 tokens, total becomes 2 + 2 = 4
+    currentTime += 1000;
+    assert.equal(limiter.getRemaining('tenant_a'), 4);
+
+    // Allow 4 should succeed
+    assert.equal(limiter.allow('tenant_a', 4), true);
+    assert.equal(limiter.getRemaining('tenant_a'), 0);
+
+    // Reset bucket
+    limiter.reset('tenant_a');
+    assert.equal(limiter.getRemaining('tenant_a'), 5);
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => createTokenBucketLimiter({ capacity: 0, refillPerSec: 1 }), /capacity must be a positive integer/);
+    assert.throws(() => createTokenBucketLimiter({ capacity: 5, refillPerSec: -1 }), /refillPerSec must be a positive number/);
+
+    const limiter = createTokenBucketLimiter({ capacity: 5, refillPerSec: 1 });
+    assert.throws(() => limiter.allow('', 1), /tenantId must be a non-empty string/);
+    assert.throws(() => limiter.allow('tenant_a', 0), /cost must be a positive integer/);
+    assert.throws(() => limiter.getRemaining(''), /tenantId must be a non-empty string/);
+    assert.throws(() => limiter.reset(''), /tenantId must be a non-empty string/);
+  });
+});
