@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote } from '../packages/ledger-service/src/invoice-calculator.mjs';
-import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature } from '../packages/ledger-service/src/webhook-retry.mjs';
+import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh } from '../packages/ledger-service/src/webhook-retry.mjs';
 import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
 
 test('Invoice Calculator: calculateInvoiceTotal', async (t) => {
@@ -146,6 +146,41 @@ test('Webhook Retry: verifyWebhookSignature', async (t) => {
   await t.test('validates inputs', () => {
     assert.throws(() => verifyWebhookSignature(123, 'secret', 'sig'), /payload must be string or Buffer/);
     assert.throws(() => verifyWebhookSignature('payload', '', 'sig'), /secret must be a non-empty string/);
+    assert.throws(() => verifyWebhookSignature('payload', 'secret', 123), /signatureHex must be a string/);
+    assert.equal(verifyWebhookSignature('payload', 'secret', 'too-short'), false);
+  });
+});
+
+test('Webhook Retry: isWebhookTimestampFresh', async (t) => {
+  await t.test('returns true within tolerance and false outside tolerance', () => {
+    // default tolerance 300s (5 minutes)
+    assert.equal(isWebhookTimestampFresh(1000, 1200, 300), true); // diff 200 <= 300
+    assert.equal(isWebhookTimestampFresh(1200, 1000, 300), true); // diff 200 <= 300
+    assert.equal(isWebhookTimestampFresh(1000, 1000, 300), true); // diff 0 <= 300
+    assert.equal(isWebhookTimestampFresh(500, 1000, 300), false); // diff 500 > 300
+    assert.equal(isWebhookTimestampFresh(1000, 500, 300), false); // diff 500 > 300
+    
+    // custom tolerance 60s
+    assert.equal(isWebhookTimestampFresh(1000, 1050, 60), true);
+    assert.equal(isWebhookTimestampFresh(1000, 1070, 60), false);
+
+    // default tolerance argument (300s)
+    assert.equal(isWebhookTimestampFresh(1000, 1250), true);
+    assert.equal(isWebhookTimestampFresh(1000, 1400), false);
+  });
+
+  await t.test('validates finite numbers and tolerance >= 0', () => {
+    assert.throws(() => isWebhookTimestampFresh('1000', 1200), /timestampSec must be a finite number/);
+    assert.throws(() => isWebhookTimestampFresh(NaN, 1200), /timestampSec must be a finite number/);
+    assert.throws(() => isWebhookTimestampFresh(Infinity, 1200), /timestampSec must be a finite number/);
+
+    assert.throws(() => isWebhookTimestampFresh(1000, '1200'), /nowSec must be a finite number/);
+    assert.throws(() => isWebhookTimestampFresh(1000, NaN), /nowSec must be a finite number/);
+    assert.throws(() => isWebhookTimestampFresh(1000, Infinity), /nowSec must be a finite number/);
+
+    assert.throws(() => isWebhookTimestampFresh(1000, 1200, '300'), /toleranceSec must be a non-negative finite number/);
+    assert.throws(() => isWebhookTimestampFresh(1000, 1200, -1), /toleranceSec must be a non-negative finite number/);
+    assert.throws(() => isWebhookTimestampFresh(1000, 1200, NaN), /toleranceSec must be a non-negative finite number/);
   });
 });
 
