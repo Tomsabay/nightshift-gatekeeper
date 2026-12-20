@@ -60,3 +60,24 @@ export function computeIdempotencyKey(tenantId, orderId, totalCents) {
   const data = `${tenantId}:${orderId}:${totalCents}`;
   return crypto.createHash('sha256').update(data).digest('hex');
 }
+
+export function applyCreditNote(invoiceSummary, creditCents) {
+  if (!invoiceSummary || typeof invoiceSummary !== 'object' || Array.isArray(invoiceSummary)) {
+    throw new Error('invoiceSummary must be a valid object');
+  }
+  if (!Number.isInteger(invoiceSummary.totalCents) || invoiceSummary.totalCents < 0) {
+    throw new Error('invoiceSummary.totalCents must be a non-negative safe integer');
+  }
+  if (!Number.isInteger(creditCents) || creditCents < 0) {
+    throw new Error('creditCents must be a non-negative safe integer');
+  }
+  if (creditCents > invoiceSummary.totalCents) {
+    throw new Error('creditCents cannot exceed invoiceSummary.totalCents');
+  }
+
+  return {
+    ...invoiceSummary,
+    creditCents,
+    netTotalCents: invoiceSummary.totalCents - creditCents,
+  };
+}

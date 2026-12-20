@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { calculateInvoiceTotal, computeIdempotencyKey } from '../packages/ledger-service/src/invoice-calculator.mjs';
+import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote } from '../packages/ledger-service/src/invoice-calculator.mjs';
 import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature } from '../packages/ledger-service/src/webhook-retry.mjs';
 import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
 
@@ -59,6 +59,43 @@ test('Invoice Calculator: computeIdempotencyKey', async (t) => {
     assert.throws(() => computeIdempotencyKey('', 'order_1', 100), /tenantId must be a non-empty string/);
     assert.throws(() => computeIdempotencyKey('tenant_1', '', 100), /orderId must be a non-empty string/);
     assert.throws(() => computeIdempotencyKey('tenant_1', 'order_1', -1), /totalCents must be a non-negative integer/);
+  });
+});
+
+test('Invoice Calculator: applyCreditNote', async (t) => {
+  await t.test('applies credit note correctly', () => {
+    const summary = { subtotalCents: 1000, totalCents: 1000 };
+    const res = applyCreditNote(summary, 300);
+    assert.deepEqual(res, {
+      subtotalCents: 1000,
+      totalCents: 1000,
+      creditCents: 300,
+      netTotalCents: 700,
+    });
+  });
+
+  await t.test('applies zero credit and full credit correctly', () => {
+    const summary = { totalCents: 500 };
+    assert.deepEqual(applyCreditNote(summary, 0), {
+      totalCents: 500,
+      creditCents: 0,
+      netTotalCents: 500,
+    });
+    assert.deepEqual(applyCreditNote(summary, 500), {
+      totalCents: 500,
+      creditCents: 500,
+      netTotalCents: 0,
+    });
+  });
+
+  await t.test('validates invoiceSummary and creditCents inputs and bounds', () => {
+    assert.throws(() => applyCreditNote(null, 100), /invoiceSummary must be a valid object/);
+    assert.throws(() => applyCreditNote([], 100), /invoiceSummary must be a valid object/);
+    assert.throws(() => applyCreditNote({ totalCents: -1 }, 100), /invoiceSummary\.totalCents must be a non-negative safe integer/);
+    assert.throws(() => applyCreditNote({ totalCents: '100' }, 100), /invoiceSummary\.totalCents must be a non-negative safe integer/);
+    assert.throws(() => applyCreditNote({ totalCents: 100 }, -10), /creditCents must be a non-negative safe integer/);
+    assert.throws(() => applyCreditNote({ totalCents: 100 }, '50'), /creditCents must be a non-negative safe integer/);
+    assert.throws(() => applyCreditNote({ totalCents: 100 }, 150), /creditCents cannot exceed invoiceSummary\.totalCents/);
   });
 });
 
