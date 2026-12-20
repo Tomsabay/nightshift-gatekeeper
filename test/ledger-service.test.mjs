@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote } from '../packages/ledger-service/src/invoice-calculator.mjs';
+import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote, formatInvoiceCsvRow } from '../packages/ledger-service/src/invoice-calculator.mjs';
 import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh } from '../packages/ledger-service/src/webhook-retry.mjs';
 import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
 
@@ -96,6 +96,30 @@ test('Invoice Calculator: applyCreditNote', async (t) => {
     assert.throws(() => applyCreditNote({ totalCents: 100 }, -10), /creditCents must be a non-negative safe integer/);
     assert.throws(() => applyCreditNote({ totalCents: 100 }, '50'), /creditCents must be a non-negative safe integer/);
     assert.throws(() => applyCreditNote({ totalCents: 100 }, 150), /creditCents cannot exceed invoiceSummary\.totalCents/);
+  });
+});
+
+test('Invoice Calculator: formatInvoiceCsvRow', async (t) => {
+  await t.test('formats normal fields correctly', () => {
+    assert.equal(formatInvoiceCsvRow(['apple', 123, true]), 'apple,123,true');
+  });
+
+  await t.test('neutralizes formula injection starting with =, +, -, @', () => {
+    assert.equal(formatInvoiceCsvRow(['=SUM(A1)', '+123', '-456', '@cmd']), "'=SUM(A1),'+123,'-456,'@cmd");
+  });
+
+  await t.test('quotes and escapes fields containing commas, quotes, or newlines', () => {
+    assert.equal(formatInvoiceCsvRow(['hello, world', 'say "hi"', 'line1\nline2', 'line1\r\nline2']), '"hello, world","say ""hi""","line1\nline2","line1\r\nline2"');
+  });
+
+  await t.test('handles null and undefined values as empty strings', () => {
+    assert.equal(formatInvoiceCsvRow([null, undefined, 'normal']), ',,normal');
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => formatInvoiceCsvRow(null), /fields must be a non-empty array/);
+    assert.throws(() => formatInvoiceCsvRow([]), /fields must be a non-empty array/);
+    assert.throws(() => formatInvoiceCsvRow('not an array'), /fields must be a non-empty array/);
   });
 });
 

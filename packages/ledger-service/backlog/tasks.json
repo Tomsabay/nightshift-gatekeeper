@@ -23,7 +23,8 @@
     "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Export formatInvoiceCsvRow(fields) in packages/ledger-service/src/invoice-calculator.mjs. Accept a non-empty array of scalar values; prefix any string starting with =, +, -, or @ with a single quote to neutralize CSV formula injection, and quote/escape fields containing commas, quotes, or newlines. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-20T22:06:29.475Z"
   },
   {
     "id": "T-004",
