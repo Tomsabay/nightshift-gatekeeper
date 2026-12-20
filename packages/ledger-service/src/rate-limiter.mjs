@@ -18,6 +18,7 @@ export function createTokenBucketLimiter({ capacity, refillPerSec, nowFn = Date.
       bucket = {
         tokens: capacity,
         lastRefill: now,
+        lastSeenMs: now,
       };
       buckets.set(tenantId, bucket);
     } else {
@@ -27,6 +28,7 @@ export function createTokenBucketLimiter({ capacity, refillPerSec, nowFn = Date.
         bucket.tokens = Math.min(capacity, bucket.tokens + generated);
         bucket.lastRefill = now;
       }
+      bucket.lastSeenMs = now;
     }
     return bucket;
   }
@@ -61,6 +63,38 @@ export function createTokenBucketLimiter({ capacity, refillPerSec, nowFn = Date.
         throw new Error('tenantId must be a non-empty string');
       }
       buckets.delete(tenantId);
+    },
+
+    getTenantQuotaStats(tenantId) {
+      if (typeof tenantId !== 'string' || !tenantId.trim()) {
+        throw new Error('tenantId must be a non-empty string');
+      }
+      const bucket = buckets.get(tenantId);
+      if (!bucket) {
+        return null;
+      }
+      const updatedBucket = getBucket(tenantId);
+      return {
+        remaining: Math.floor(updatedBucket.tokens),
+        capacity,
+        lastSeenMs: updatedBucket.lastSeenMs,
+      };
+    },
+
+    evictIdleTenants(maxIdleMs) {
+      if (typeof maxIdleMs !== 'number' || maxIdleMs < 0 || !Number.isFinite(maxIdleMs)) {
+        throw new Error('maxIdleMs must be a non-negative number');
+      }
+      const now = nowFn();
+      let evictedCount = 0;
+      for (const [tenantId, bucket] of buckets.entries()) {
+        const idleTime = now - bucket.lastSeenMs;
+        if (idleTime > maxIdleMs) {
+          buckets.delete(tenantId);
+          evictedCount++;
+        }
+      }
+      return evictedCount;
     },
   };
 }

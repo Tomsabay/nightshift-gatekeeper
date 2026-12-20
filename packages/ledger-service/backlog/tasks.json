@@ -32,7 +32,8 @@
     "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Extend createTokenBucketLimiter in packages/ledger-service/src/rate-limiter.mjs with two methods on the returned object: getTenantQuotaStats(tenantId) returning { remaining, capacity, lastSeenMs } (or null if unknown) and evictIdleTenants(maxIdleMs) removing buckets whose elapsed idle time exceeds maxIdleMs and returning the evicted count. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-20T23:04:00.319Z"
   },
   {
     "id": "T-005",

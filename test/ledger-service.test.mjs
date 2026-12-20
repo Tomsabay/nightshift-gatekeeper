@@ -242,6 +242,55 @@ test('Rate Limiter: createTokenBucketLimiter', async (t) => {
     assert.equal(limiter.getRemaining('tenant_a'), 5);
   });
 
+  await t.test('getTenantQuotaStats and evictIdleTenants', () => {
+    let currentTime = 1000000;
+    const nowFn = () => currentTime;
+
+    const limiter = createTokenBucketLimiter({
+      capacity: 10,
+      refillPerSec: 1,
+      nowFn,
+    });
+
+    // Unknown tenant returns null
+    assert.equal(limiter.getTenantQuotaStats('unknown_tenant'), null);
+
+    // Active tenant quota stats
+    limiter.allow('tenant_1', 2);
+    const stats1 = limiter.getTenantQuotaStats('tenant_1');
+    assert.deepEqual(stats1, {
+      remaining: 8,
+      capacity: 10,
+      lastSeenMs: 1000000,
+    });
+
+    // Another tenant active later
+    currentTime += 5000; // 5 seconds later
+    limiter.allow('tenant_2', 1);
+    const stats2 = limiter.getTenantQuotaStats('tenant_2');
+    assert.deepEqual(stats2, {
+      remaining: 9,
+      capacity: 10,
+      lastSeenMs: 1005000,
+    });
+
+    // evictIdleTenants with maxIdleMs = 3000
+    // At currentTime = 1005000:
+    // tenant_1 lastSeenMs = 1000000 (idle = 5000ms > 3000ms) -> evicted
+    // tenant_2 lastSeenMs = 1005000 (idle = 0ms <= 3000ms) -> kept
+    const evicted = limiter.evictIdleTenants(3000);
+    assert.equal(evicted, 1);
+
+    assert.equal(limiter.getTenantQuotaStats('tenant_1'), null);
+    assert.notEqual(limiter.getTenantQuotaStats('tenant_2'), null);
+
+    // Validation checks for new methods
+    assert.throws(() => limiter.getTenantQuotaStats(''), /tenantId must be a non-empty string/);
+    assert.throws(() => limiter.getTenantQuotaStats(null), /tenantId must be a non-empty string/);
+    assert.throws(() => limiter.evictIdleTenants(-1), /maxIdleMs must be a non-negative number/);
+    assert.throws(() => limiter.evictIdleTenants('abc'), /maxIdleMs must be a non-negative number/);
+  });
+
   await t.test('validates inputs', () => {
     assert.throws(() => createTokenBucketLimiter({ capacity: 0, refillPerSec: 1 }), /capacity must be a positive integer/);
     assert.throws(() => createTokenBucketLimiter({ capacity: 5, refillPerSec: -1 }), /refillPerSec must be a positive number/);
