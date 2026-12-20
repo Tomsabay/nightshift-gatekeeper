@@ -3,64 +3,64 @@
     "id": "T-001",
     "title": "Add applyCreditNote in invoice-calculator.mjs with non-negative validation & tests",
     "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add applyCreditNote(invoiceSummary, creditCents) to packages/ledger-service/src/invoice-calculator.mjs. Validate that creditCents is non-negative and does not exceed invoice total remaining balance. Add thorough unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export applyCreditNote(invoiceSummary, creditCents) in packages/ledger-service/src/invoice-calculator.mjs. Validate that invoiceSummary.totalCents and creditCents are non-negative safe integers and creditCents <= invoiceSummary.totalCents, returning { ...invoiceSummary, creditCents, netTotalCents: invoiceSummary.totalCents - creditCents }. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (valid + error paths, >=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-002",
     "title": "Add isWebhookTimestampFresh replay-protection helper in webhook-retry.mjs & tests",
     "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) in packages/ledger-service/src/webhook-retry.mjs to validate webhook timestamp freshness against replay attacks. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) in packages/ledger-service/src/webhook-retry.mjs. Validate finite numbers and toleranceSec >= 0, returning true iff Math.abs(nowSec - timestampSec) <= toleranceSec. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-003",
     "title": "Add formatInvoiceCsvRow CSV-injection-safe formatter in invoice-calculator.mjs & tests",
     "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add formatInvoiceCsvRow(invoiceRecord) in packages/ledger-service/src/invoice-calculator.mjs that prefixes leading =, +, -, @ with single quote and escapes commas and quotes. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export formatInvoiceCsvRow(fields) in packages/ledger-service/src/invoice-calculator.mjs. Accept a non-empty array of scalar values; prefix any string starting with =, +, -, or @ with a single quote to neutralize CSV formula injection, and quote/escape fields containing commas, quotes, or newlines. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-004",
     "title": "Add getTenantQuotaStats and evictIdleTenants memory-leak guard in rate-limiter.mjs & tests",
     "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add getTenantQuotaStats(tenantId) and evictIdleTenants(maxIdleMs) in packages/ledger-service/src/rate-limiter.mjs to prevent memory leaks from inactive tenants. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Extend createTokenBucketLimiter in packages/ledger-service/src/rate-limiter.mjs with two methods on the returned object: getTenantQuotaStats(tenantId) returning { remaining, capacity, lastSeenMs } (or null if unknown) and evictIdleTenants(maxIdleMs) removing buckets whose elapsed idle time exceeds maxIdleMs and returning the evicted count. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-005",
     "title": "Add summarizeDeliveryBatch returning delivery outcomes summary in webhook-retry.mjs & tests",
     "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add summarizeDeliveryBatch(outcomes) in packages/ledger-service/src/webhook-retry.mjs returning { total, delivered, retry, deadLetter, successRate }. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export summarizeDeliveryBatch(outcomes) in packages/ledger-service/src/webhook-retry.mjs accepting an array of outcome strings ('delivered' | 'retry' | 'dead_letter') and returning { total, delivered, retry, deadLetter, successRate } where successRate is rounded to 4 decimal places (0 if empty). Throw RangeError for non-array or unknown outcome values. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-006",
     "title": "Add computeLatencyPercentiles returning p50, p95, p99 in rate-limiter.mjs & tests",
     "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add computeLatencyPercentiles(samplesMs) in packages/ledger-service/src/rate-limiter.mjs returning { p50, p95, p99, count }. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export computeLatencyPercentiles(samplesMs) in packages/ledger-service/src/rate-limiter.mjs accepting a non-empty array of non-negative finite numbers and returning { count, p50, p95, p99 } using deterministic nearest-rank percentile indexing without mutating the input array. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-007",
     "title": "Add splitInvoiceEvenly exact penny-preserving split in invoice-calculator.mjs & tests",
     "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add splitInvoiceEvenly(totalCents, parts) in packages/ledger-service/src/invoice-calculator.mjs ensuring exact penny preservation with remainder distributed +1 cent to earliest parts. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export splitInvoiceEvenly(totalCents, parts) in packages/ledger-service/src/invoice-calculator.mjs validating non-negative safe integer totalCents and positive integer parts >= 1, returning an array of length parts whose sum equals totalCents with remainder distributed +1 cent to the earliest entries. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   },
   {
     "id": "T-008",
     "title": "Add canonicalizeWebhookHeaders normalizing headers and rejecting CRLF in webhook-retry.mjs & tests",
     "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
-    "testFile": "packages/ledger-service/test/ledger-service.test.mjs",
-    "prompt": "Add canonicalizeWebhookHeaders(headers) in packages/ledger-service/src/webhook-retry.mjs that lowercases keys, trims values, and rejects CRLF header injection. Add unit tests.",
+    "testFile": "test/ledger-service.test.mjs",
+    "prompt": "Export canonicalizeWebhookHeaders(headers) in packages/ledger-service/src/webhook-retry.mjs accepting a plain object, returning a new object with lowercased trimmed keys and trimmed string values, and throwing an Error if any key or value contains CR or LF characters. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
     "status": "open"
   }
 ]
