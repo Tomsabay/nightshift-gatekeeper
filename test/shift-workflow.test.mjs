@@ -34,6 +34,11 @@ function initTempGitWorkspace(prefix) {
     'utf8'
   );
   writeFileSync(path.join(dir, 'packages', 'ledger-service', 'notes.txt'), 'init\n', 'utf8');
+  writeFileSync(
+    path.join(dir, 'test', 'smoke.test.mjs'),
+    "import test from 'node:test'; import assert from 'node:assert/strict'; test('smoke', () => assert.equal(1 + 1, 2));\n",
+    'utf8'
+  );
   execFileSync('git', ['add', '-A'], { cwd: dir, stdio: 'pipe' });
   execFileSync('git', ['commit', '-m', 'init'], { cwd: dir, stdio: 'pipe' });
   return dir;
@@ -71,7 +76,6 @@ test('runShiftCycle default git branch, merge, backlog completion, and revert ad
           writeFileSync(path.join(dir, 'packages', 'ledger-service', 'notes.txt'), 'updated\n', 'utf8');
           return { sessionId: 's1', status: 'succeeded', exitCode: 0 };
         },
-        testFn: async () => ({ passed: true }),
         sonarFn: async () => ({ status: 'OK', bugs: 0, vulnerabilities: 0, codeSmells: 0, coverage: '95%' })
       }
     });
