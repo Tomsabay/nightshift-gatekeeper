@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import {
   AgentWorkflowRunner,
@@ -17,6 +17,15 @@ import { createSonarClient, parseCeTaskIdFromReport } from './sonar-client.mjs';
 import { runSupervisedTirionTask } from './tirion-worker.mjs';
 
 const BACKLOG_REL_PATH = path.join('packages', 'ledger-service', 'backlog', 'tasks.json');
+const GIT_BIN = '/usr/bin/git';
+
+function runGit(workspaceDir, args, opts = {}) {
+  return execFileSync(GIT_BIN, args, {
+    cwd: workspaceDir,
+    stdio: 'pipe',
+    ...opts
+  });
+}
 
 function readBacklog(workspaceDir) {
   const fullPath = path.join(workspaceDir, BACKLOG_REL_PATH);
@@ -95,13 +104,13 @@ function defaultBranchAdapter(workspaceDir) {
   return async (taskId) => {
     const safeSlug = String(taskId).toLowerCase().replaceAll(/[^a-z0-9-]/g, '-');
     const branch = `nightshift/${safeSlug}`;
-    execFileSync('git', ['checkout', 'main'], { cwd: workspaceDir, stdio: 'pipe' });
+    runGit(workspaceDir, ['checkout', 'main']);
     try {
-      execFileSync('git', ['branch', '-D', branch], { cwd: workspaceDir, stdio: 'pipe' });
+      runGit(workspaceDir, ['branch', '-D', branch]);
     } catch {
       // Branch did not exist yet.
     }
-    execFileSync('git', ['checkout', '-b', branch], { cwd: workspaceDir, stdio: 'pipe' });
+    runGit(workspaceDir, ['checkout', '-b', branch]);
     return { branch };
   };
 }
@@ -129,11 +138,28 @@ function defaultRepairAdapter({ workspaceDir, stateDir, tirionBin, provider, mod
 function defaultTestAdapter(workspaceDir) {
   return async () => {
     try {
-      const out = execFileSync('npm', ['run', 'test:coverage'], {
-        cwd: workspaceDir,
-        encoding: 'utf8',
-        stdio: ['ignore', 'pipe', 'pipe']
-      });
+      mkdirSync(path.join(workspaceDir, 'coverage'), { recursive: true });
+      const testDir = path.join(workspaceDir, 'test');
+      const testFiles = readdirSync(testDir)
+        .filter((f) => f.endsWith('.test.mjs'))
+        .map((f) => path.join('test', f));
+      const out = execFileSync(
+        process.execPath,
+        [
+          '--test',
+          '--experimental-test-coverage',
+          '--test-reporter=lcov',
+          '--test-reporter-destination=coverage/lcov.info',
+          '--test-reporter=spec',
+          '--test-reporter-destination=stdout',
+          ...testFiles
+        ],
+        {
+          cwd: workspaceDir,
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe']
+        }
+      );
       return { passed: true, outputTail: out.slice(-400) };
     } catch (err) {
       return { passed: false, error: (err.stderr || err.message || 'test failed').toString().slice(-400) };
@@ -183,31 +209,24 @@ function defaultSonarAdapter({ workspaceDir, sonarToken, organization, projectKe
 function defaultMergeAdapter({ workspaceDir, pushMain = false }) {
   return async ({ taskId, title, branch }) => {
     markBacklogTaskDone(workspaceDir, taskId);
-    execFileSync('git', ['add', 'packages/', 'test/'], { cwd: workspaceDir, stdio: 'pipe' });
-    const diffStatus = execFileSync('git', ['status', '--porcelain', 'packages/', 'test/'], {
-      cwd: workspaceDir,
+    runGit(workspaceDir, ['add', 'packages/', 'test/']);
+    const diffStatus = runGit(workspaceDir, ['status', '--porcelain', 'packages/', 'test/'], {
       encoding: 'utf8'
     }).trim();
     if (diffStatus) {
-      execFileSync('git', ['commit', '-m', `chore(nightshift): ${taskId} ${title}`], {
-        cwd: workspaceDir,
-        stdio: 'pipe'
-      });
+      runGit(workspaceDir, ['commit', '-m', `chore(nightshift): ${taskId} ${title}`]);
     }
-    execFileSync('git', ['checkout', 'main'], { cwd: workspaceDir, stdio: 'pipe' });
-    execFileSync('git', ['merge', '--no-ff', branch, '-m', `merge(nightshift): ${taskId} verified by tests + SonarQube OK`], {
-      cwd: workspaceDir,
-      stdio: 'pipe'
-    });
-    const commitSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: workspaceDir, encoding: 'utf8' }).trim();
+    runGit(workspaceDir, ['checkout', 'main']);
+    runGit(workspaceDir, ['merge', '--no-ff', branch, '-m', `merge(nightshift): ${taskId} verified by tests + SonarQube OK`]);
+    const commitSha = runGit(workspaceDir, ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
     try {
-      execFileSync('git', ['branch', '-d', branch], { cwd: workspaceDir, stdio: 'pipe' });
+      runGit(workspaceDir, ['branch', '-d', branch]);
     } catch {
       // Keep running even if branch cleanup warns.
     }
     if (pushMain) {
       try {
-        execFileSync('git', ['push', 'origin', 'main'], { cwd: workspaceDir, stdio: 'pipe' });
+        runGit(workspaceDir, ['push', 'origin', 'main']);
       } catch {
         // Offline push failure should not roll back a verified local merge.
       }
@@ -219,11 +238,11 @@ function defaultMergeAdapter({ workspaceDir, pushMain = false }) {
 function defaultRevertAdapter(workspaceDir) {
   return async ({ branch, reason }) => {
     try {
-      execFileSync('git', ['reset', '--hard'], { cwd: workspaceDir, stdio: 'pipe' });
-      execFileSync('git', ['clean', '-fd', 'packages/', 'test/'], { cwd: workspaceDir, stdio: 'pipe' });
-      execFileSync('git', ['checkout', 'main'], { cwd: workspaceDir, stdio: 'pipe' });
+      runGit(workspaceDir, ['reset', '--hard']);
+      runGit(workspaceDir, ['clean', '-fd', 'packages/', 'test/']);
+      runGit(workspaceDir, ['checkout', 'main']);
       if (branch) {
-        execFileSync('git', ['branch', '-D', branch], { cwd: workspaceDir, stdio: 'pipe' });
+        runGit(workspaceDir, ['branch', '-D', branch]);
       }
     } catch {
       // Best-effort cleanup in non-git test environments.
