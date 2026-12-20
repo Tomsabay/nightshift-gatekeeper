@@ -5,7 +5,8 @@
     "targetFile": "packages/ledger-service/src/invoice-calculator.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Export applyCreditNote(invoiceSummary, creditCents) in packages/ledger-service/src/invoice-calculator.mjs. Validate that invoiceSummary.totalCents and creditCents are non-negative safe integers and creditCents <= invoiceSummary.totalCents, returning { ...invoiceSummary, creditCents, netTotalCents: invoiceSummary.totalCents - creditCents }. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (valid + error paths, >=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-20T19:12:48.384Z"
   },
   {
     "id": "T-002",
