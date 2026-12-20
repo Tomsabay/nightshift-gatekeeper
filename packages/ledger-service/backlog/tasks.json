@@ -14,7 +14,8 @@
     "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Export isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) in packages/ledger-service/src/webhook-retry.mjs. Validate finite numbers and toleranceSec >= 0, returning true iff Math.abs(nowSec - timestampSec) <= toleranceSec. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-20T20:09:54.073Z"
   },
   {
     "id": "T-003",

@@ -79,3 +79,17 @@ export function verifyWebhookSignature(payload, secret, signatureHex) {
 
   return crypto.timingSafeEqual(computedBuffer, providedBuffer);
 }
+
+export function isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) {
+  if (!Number.isFinite(timestampSec) || typeof timestampSec !== 'number') {
+    throw new Error('timestampSec must be a finite number');
+  }
+  if (!Number.isFinite(nowSec) || typeof nowSec !== 'number') {
+    throw new Error('nowSec must be a finite number');
+  }
+  if (!Number.isFinite(toleranceSec) || typeof toleranceSec !== 'number' || toleranceSec < 0) {
+    throw new Error('toleranceSec must be a non-negative finite number');
+  }
+
+  return Math.abs(nowSec - timestampSec) <= toleranceSec;
+}
