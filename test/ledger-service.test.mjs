@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote, formatInvoiceCsvRow } from '../packages/ledger-service/src/invoice-calculator.mjs';
+import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote, formatInvoiceCsvRow, splitInvoiceEvenly } from '../packages/ledger-service/src/invoice-calculator.mjs';
 import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh, summarizeDeliveryBatch } from '../packages/ledger-service/src/webhook-retry.mjs';
 import { createTokenBucketLimiter, computeLatencyPercentiles } from '../packages/ledger-service/src/rate-limiter.mjs';
 
@@ -120,6 +120,36 @@ test('Invoice Calculator: formatInvoiceCsvRow', async (t) => {
     assert.throws(() => formatInvoiceCsvRow(null), /fields must be a non-empty array/);
     assert.throws(() => formatInvoiceCsvRow([]), /fields must be a non-empty array/);
     assert.throws(() => formatInvoiceCsvRow('not an array'), /fields must be a non-empty array/);
+  });
+});
+
+test('Invoice Calculator: splitInvoiceEvenly', async (t) => {
+  await t.test('splits evenly without remainder', () => {
+    assert.deepEqual(splitInvoiceEvenly(100, 4), [25, 25, 25, 25]);
+    assert.deepEqual(splitInvoiceEvenly(0, 3), [0, 0, 0]);
+  });
+
+  await t.test('splits with remainder distributed to earliest entries', () => {
+    assert.deepEqual(splitInvoiceEvenly(10, 3), [4, 3, 3]);
+    assert.deepEqual(splitInvoiceEvenly(5, 2), [3, 2]);
+    assert.deepEqual(splitInvoiceEvenly(1, 3), [1, 0, 0]);
+  });
+
+  await t.test('handles 1 part', () => {
+    assert.deepEqual(splitInvoiceEvenly(42, 1), [42]);
+  });
+
+  await t.test('validates totalCents and parts inputs', () => {
+    assert.throws(() => splitInvoiceEvenly(-1, 2), /totalCents must be a non-negative safe integer/);
+    assert.throws(() => splitInvoiceEvenly(10.5, 2), /totalCents must be a non-negative safe integer/);
+    assert.throws(() => splitInvoiceEvenly('100', 2), /totalCents must be a non-negative safe integer/);
+    assert.throws(() => splitInvoiceEvenly(Number.MAX_SAFE_INTEGER + 1, 2), /totalCents must be a non-negative safe integer/);
+
+    assert.throws(() => splitInvoiceEvenly(100, 0), /parts must be a positive integer >= 1/);
+    assert.throws(() => splitInvoiceEvenly(100, -1), /parts must be a positive integer >= 1/);
+    assert.throws(() => splitInvoiceEvenly(100, 1.5), /parts must be a positive integer >= 1/);
+    assert.throws(() => splitInvoiceEvenly(100, '2'), /parts must be a positive integer >= 1/);
+    assert.throws(() => splitInvoiceEvenly(100, Number.MAX_SAFE_INTEGER + 1), /parts must be a positive integer >= 1/);
   });
 });
 

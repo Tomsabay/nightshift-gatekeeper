@@ -100,3 +100,22 @@ export function formatInvoiceCsvRow(fields) {
     return str;
   }).join(',');
 }
+
+export function splitInvoiceEvenly(totalCents, parts) {
+  if (!Number.isInteger(totalCents) || totalCents < 0 || !Number.isSafeInteger(totalCents)) {
+    throw new Error('totalCents must be a non-negative safe integer');
+  }
+  if (!Number.isInteger(parts) || parts < 1 || !Number.isSafeInteger(parts)) {
+    throw new Error('parts must be a positive integer >= 1');
+  }
+
+  const base = Math.floor(totalCents / parts);
+  const remainder = totalCents % parts;
+
+  const result = new Array(parts);
+  for (let i = 0; i < parts; i++) {
+    result[i] = base + (i < remainder ? 1 : 0);
+  }
+  return result;
+}
+
