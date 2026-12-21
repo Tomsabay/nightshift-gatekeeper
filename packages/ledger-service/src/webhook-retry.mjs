@@ -93,3 +93,36 @@ export function isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300
 
   return Math.abs(nowSec - timestampSec) <= toleranceSec;
 }
+
+export function summarizeDeliveryBatch(outcomes) {
+  if (!Array.isArray(outcomes)) {
+    throw new RangeError('outcomes must be an array');
+  }
+
+  const result = {
+    total: outcomes.length,
+    delivered: 0,
+    retry: 0,
+    deadLetter: 0,
+    successRate: 0,
+  };
+
+  for (const outcome of outcomes) {
+    if (outcome === 'delivered') {
+      result.delivered++;
+    } else if (outcome === 'retry') {
+      result.retry++;
+    } else if (outcome === 'dead_letter') {
+      result.deadLetter++;
+    } else {
+      throw new RangeError(`unknown outcome value: ${outcome}`);
+    }
+  }
+
+  if (result.total > 0) {
+    const rate = result.delivered / result.total;
+    result.successRate = Number(rate.toFixed(4));
+  }
+
+  return result;
+}
