@@ -98,3 +98,31 @@ export function createTokenBucketLimiter({ capacity, refillPerSec, nowFn = Date.
     },
   };
 }
+
+export function computeLatencyPercentiles(samplesMs) {
+  if (!Array.isArray(samplesMs) || samplesMs.length === 0) {
+    throw new Error('samplesMs must be a non-empty array');
+  }
+
+  for (const sample of samplesMs) {
+    if (typeof sample !== 'number' || !Number.isFinite(sample) || sample < 0) {
+      throw new Error('samplesMs must contain only non-negative finite numbers');
+    }
+  }
+
+  const sorted = [...samplesMs].sort((a, b) => a - b);
+  const count = sorted.length;
+
+  function getPercentile(p) {
+    const rank = Math.ceil((p / 100) * count);
+    const index = Math.max(0, Math.min(count - 1, rank - 1));
+    return sorted[index];
+  }
+
+  return {
+    count,
+    p50: getPercentile(50),
+    p95: getPercentile(95),
+    p99: getPercentile(99),
+  };
+}
