@@ -1,0 +1,73 @@
+[2026-12-20T19:11:53.023Z] [03:11:53] START      NightShift Gatekeeper started | cycles=8 intervalMin=55 liveSonar=true
+[2026-12-20T19:11:53.023Z] [03:11:53] CYCLE      Starting cycle 1/8 | candidate=T-001
+[2026-12-20T19:11:53.854Z] [03:11:53] TRIAGE     {"source":"backlog","taskId":"T-001","title":"Add applyCreditNote in invoice-calculator.mjs with non-negative validation & tests","prompt":"Export applyCreditNote(invoiceSummary, creditCents) in packages/ledger-service/s
+[2026-12-20T19:11:53.910Z] [03:11:53] PREPARE_BRANCH {"branch":"nightshift/t-001"}
+[2026-12-20T19:12:13.927Z] [03:12:13] TIRION_REPAIR {"sessionId":"subagent_session_1c307577-b78a-4040-b17d-ad364478b4b7","status":"succeeded","exitCode":0,"durationMs":20007}
+[2026-12-20T19:12:18.847Z] [03:12:18] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  88.80 | 
+[2026-12-20T19:12:48.377Z] [03:12:48] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"85.6%"}
+[2026-12-20T19:12:51.132Z] [03:12:51] MERGE_OR_REVERT {"status":"merged","taskId":"T-001","runId":"shift-1797793913024-1","triage":{"source":"backlog","taskId":"T-001","title":"Add applyCreditNote in invoice-calculator.mjs with non-negative validation & tests","prompt":"Exp
+[2026-12-20T19:12:51.140Z] [03:12:51] OUTCOME    Cycle 1/8 finished | task=T-001 status=merged
+[2026-12-20T19:12:52.598Z] [03:12:52] SLEEP      Waiting 55 minutes before cycle 2/8
+[2026-12-20T20:07:52.665Z] [04:07:52] CYCLE      Starting cycle 2/8 | candidate=T-002
+[2026-12-20T20:07:53.489Z] [04:07:53] TRIAGE     {"source":"backlog","taskId":"T-002","title":"Add isWebhookTimestampFresh replay-protection helper in webhook-retry.mjs & tests","prompt":"Export isWebhookTimestampFresh(timestampSec, nowSec, toleranceSec = 300) in packa
+[2026-12-20T20:07:53.577Z] [04:07:53] PREPARE_BRANCH {"branch":"nightshift/t-002"}
+[2026-12-20T20:09:10.547Z] [04:09:10] TIRION_REPAIR {"sessionId":"subagent_session_87c5fe4e-2772-4816-a08f-67bf0b9150d5","status":"succeeded","exitCode":0,"durationMs":76932}
+[2026-12-20T20:09:18.438Z] [04:09:18] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  89.07 | 
+[2026-12-20T20:09:54.070Z] [04:09:54] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"86.0%"}
+[2026-12-20T20:09:57.005Z] [04:09:57] MERGE_OR_REVERT {"status":"merged","taskId":"T-002","runId":"shift-1797797272672-2","triage":{"source":"backlog","taskId":"T-002","title":"Add isWebhookTimestampFresh replay-protection helper in webhook-retry.mjs & tests","prompt":"Expo
+[2026-12-20T20:09:57.013Z] [04:09:57] OUTCOME    Cycle 2/8 finished | task=T-002 status=merged
+[2026-12-20T20:09:58.597Z] [04:09:58] SLEEP      Waiting 55 minutes before cycle 3/8
+[2026-12-20T21:04:58.635Z] [05:04:58] CYCLE      Starting cycle 3/8 | candidate=T-003
+[2026-12-20T21:04:59.818Z] [05:04:59] TRIAGE     {"source":"backlog","taskId":"T-003","title":"Add formatInvoiceCsvRow CSV-injection-safe formatter in invoice-calculator.mjs & tests","prompt":"Export formatInvoiceCsvRow(fields) in packages/ledger-service/src/invoice-ca
+[2026-12-20T21:04:59.885Z] [05:04:59] PREPARE_BRANCH {"branch":"nightshift/t-003"}
+[2026-12-20T21:09:01.335Z] [05:09:01] TIRION_REPAIR {"sessionId":"subagent_session_3818f56e-a3ae-4035-8423-7378c0abc8fc","status":"timed_out","exitCode":143,"durationMs":241375}
+[2026-12-20T21:09:08.822Z] [05:09:08] VERIFY_TESTS {"passed":false,"error":"Command failed: /opt/homebrew/Cellar/node/25.6.1/bin/node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-reporter=spec --test-repor
+[2026-12-20T21:09:45.966Z] [05:09:45] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"86.3%"}
+[2026-12-20T21:09:46.065Z] [05:09:46] MERGE_OR_REVERT {"status":"reverted","reason":"Unit tests failed: Command failed: /opt/homebrew/Cellar/node/25.6.1/bin/node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test-r
+[2026-12-20T21:09:46.070Z] [05:09:46] OUTCOME    Cycle 3/8 finished | task=T-003 status=reverted
+[2026-12-20T21:09:47.729Z] [05:09:47] SLEEP      Waiting 55 minutes before cycle 4/8
+[2026-12-20T22:04:47.780Z] [06:04:47] CYCLE      Starting cycle 4/8 | candidate=T-003
+[2026-12-20T22:04:48.823Z] [06:04:48] TRIAGE     {"source":"backlog","taskId":"T-003","title":"Add formatInvoiceCsvRow CSV-injection-safe formatter in invoice-calculator.mjs & tests","prompt":"Export formatInvoiceCsvRow(fields) in packages/ledger-service/src/invoice-ca
+[2026-12-20T22:04:48.980Z] [06:04:48] PREPARE_BRANCH {"branch":"nightshift/t-003"}
+[2026-12-20T22:05:44.847Z] [06:05:44] TIRION_REPAIR {"sessionId":"subagent_session_e0aa62c2-76bb-4f64-8f6e-00afcbfa3b46","status":"succeeded","exitCode":0,"durationMs":55796}
+[2026-12-20T22:05:51.173Z] [06:05:51] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  89.23 | 
+[2026-12-20T22:06:29.469Z] [06:06:29] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"86.3%"}
+[2026-12-20T22:06:32.256Z] [06:06:32] MERGE_OR_REVERT {"status":"merged","taskId":"T-003","runId":"shift-1797804287788-4","triage":{"source":"backlog","taskId":"T-003","title":"Add formatInvoiceCsvRow CSV-injection-safe formatter in invoice-calculator.mjs & tests","prompt":
+[2026-12-20T22:06:32.262Z] [06:06:32] OUTCOME    Cycle 4/8 finished | task=T-003 status=merged
+[2026-12-20T22:06:33.836Z] [06:06:33] SLEEP      Waiting 55 minutes before cycle 5/8
+[2026-12-20T23:01:33.886Z] [07:01:33] CYCLE      Starting cycle 5/8 | candidate=T-004
+[2026-12-20T23:01:34.908Z] [07:01:34] TRIAGE     {"source":"backlog","taskId":"T-004","title":"Add getTenantQuotaStats and evictIdleTenants memory-leak guard in rate-limiter.mjs & tests","prompt":"Extend createTokenBucketLimiter in packages/ledger-service/src/rate-limi
+[2026-12-20T23:01:34.967Z] [07:01:34] PREPARE_BRANCH {"branch":"nightshift/t-004"}
+[2026-12-20T23:03:14.473Z] [07:03:14] TIRION_REPAIR {"sessionId":"subagent_session_fe707350-a869-4664-a7d4-daad547c208e","status":"succeeded","exitCode":0,"durationMs":99405}
+[2026-12-20T23:03:21.803Z] [07:03:21] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  89.49 | 
+[2026-12-20T23:04:00.314Z] [07:04:00] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"86.6%"}
+[2026-12-20T23:04:03.066Z] [07:04:03] MERGE_OR_REVERT {"status":"merged","taskId":"T-004","runId":"shift-1797807693900-5","triage":{"source":"backlog","taskId":"T-004","title":"Add getTenantQuotaStats and evictIdleTenants memory-leak guard in rate-limiter.mjs & tests","prom
+[2026-12-20T23:04:03.075Z] [07:04:03] OUTCOME    Cycle 5/8 finished | task=T-004 status=merged
+[2026-12-20T23:04:04.701Z] [07:04:04] SLEEP      Waiting 55 minutes before cycle 6/8
+[2026-12-20T23:59:04.738Z] [07:59:04] CYCLE      Starting cycle 6/8 | candidate=T-005
+[2026-12-20T23:59:05.805Z] [07:59:05] TRIAGE     {"source":"backlog","taskId":"T-005","title":"Add summarizeDeliveryBatch returning delivery outcomes summary in webhook-retry.mjs & tests","prompt":"Export summarizeDeliveryBatch(outcomes) in packages/ledger-service/src/
+[2026-12-20T23:59:05.891Z] [07:59:05] PREPARE_BRANCH {"branch":"nightshift/t-005"}
+[2026-12-20T23:59:47.363Z] [07:59:47] TIRION_REPAIR {"sessionId":"subagent_session_33fbb02c-aa4f-4885-82a2-eaa1797285b8","status":"succeeded","exitCode":0,"durationMs":41368}
+[2026-12-20T23:59:54.715Z] [07:59:54] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  89.73 | 
+[2026-12-21T00:00:42.103Z] [08:00:42] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"87.0%"}
+[2026-12-21T00:00:45.059Z] [08:00:45] MERGE_OR_REVERT {"status":"merged","taskId":"T-005","runId":"shift-1797811144747-6","triage":{"source":"backlog","taskId":"T-005","title":"Add summarizeDeliveryBatch returning delivery outcomes summary in webhook-retry.mjs & tests","pro
+[2026-12-21T00:00:45.069Z] [08:00:45] OUTCOME    Cycle 6/8 finished | task=T-005 status=merged
+[2026-12-21T00:00:46.504Z] [08:00:46] SLEEP      Waiting 55 minutes before cycle 7/8
+[2026-12-21T00:55:46.556Z] [08:55:46] CYCLE      Starting cycle 7/8 | candidate=T-006
+[2026-12-21T00:55:47.528Z] [08:55:47] TRIAGE     {"source":"backlog","taskId":"T-006","title":"Add computeLatencyPercentiles returning p50, p95, p99 in rate-limiter.mjs & tests","prompt":"Export computeLatencyPercentiles(samplesMs) in packages/ledger-service/src/rate-l
+[2026-12-21T00:55:47.618Z] [08:55:47] PREPARE_BRANCH {"branch":"nightshift/t-006"}
+[2026-12-21T00:57:19.600Z] [08:57:19] TIRION_REPAIR {"sessionId":"subagent_session_388145cd-9a97-4c46-adec-42acd3808d2a","status":"succeeded","exitCode":0,"durationMs":91898}
+[2026-12-21T00:57:29.736Z] [08:57:29] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  89.93 | 
+[2026-12-21T00:58:11.911Z] [08:58:11] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"87.2%"}
+[2026-12-21T00:58:14.696Z] [08:58:14] MERGE_OR_REVERT {"status":"merged","taskId":"T-006","runId":"shift-1797814546570-7","triage":{"source":"backlog","taskId":"T-006","title":"Add computeLatencyPercentiles returning p50, p95, p99 in rate-limiter.mjs & tests","prompt":"Expo
+[2026-12-21T00:58:14.703Z] [08:58:14] OUTCOME    Cycle 7/8 finished | task=T-006 status=merged
+[2026-12-21T00:58:16.327Z] [08:58:16] SLEEP      Waiting 55 minutes before cycle 8/8
+[2026-12-21T01:53:16.359Z] [09:53:16] CYCLE      Starting cycle 8/8 | candidate=T-007
+[2026-12-21T01:53:17.312Z] [09:53:17] TRIAGE     {"source":"backlog","taskId":"T-007","title":"Add splitInvoiceEvenly exact penny-preserving split in invoice-calculator.mjs & tests","prompt":"Export splitInvoiceEvenly(totalCents, parts) in packages/ledger-service/src/i
+[2026-12-21T01:53:17.370Z] [09:53:17] PREPARE_BRANCH {"branch":"nightshift/t-007"}
+[2026-12-21T01:53:40.003Z] [09:53:40] TIRION_REPAIR {"sessionId":"subagent_session_76f2da49-9efb-418c-b788-5b4d02c5e783","status":"succeeded","exitCode":0,"durationMs":22602}
+[2026-12-21T01:53:44.394Z] [09:53:44] VERIFY_TESTS {"passed":true,"outputTail":"------------------------------------------------------------------------------------------------------------------------------------------------------\nℹ all files                 |  90.06 | 
+[2026-12-21T01:54:14.355Z] [09:54:14] SONAR_GATE {"status":"OK","bugs":0,"vulnerabilities":0,"codeSmells":0,"securityHotspots":0,"coverage":"87.4%"}
+[2026-12-21T01:54:17.122Z] [09:54:17] MERGE_OR_REVERT {"status":"merged","taskId":"T-007","runId":"shift-1797817996367-8","triage":{"source":"backlog","taskId":"T-007","title":"Add splitInvoiceEvenly exact penny-preserving split in invoice-calculator.mjs & tests","prompt":"
+[2026-12-21T01:54:17.128Z] [09:54:17] OUTCOME    Cycle 8/8 finished | task=T-007 status=merged
+[2026-12-21T01:54:18.718Z] [09:54:18] COMPLETE   NightShift Gatekeeper completed all 8 cycles cleanly.
