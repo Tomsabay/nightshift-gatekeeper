@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote, formatInvoiceCsvRow } from '../packages/ledger-service/src/invoice-calculator.mjs';
 import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh, summarizeDeliveryBatch } from '../packages/ledger-service/src/webhook-retry.mjs';
-import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
+import { createTokenBucketLimiter, computeLatencyPercentiles } from '../packages/ledger-service/src/rate-limiter.mjs';
 
 test('Invoice Calculator: calculateInvoiceTotal', async (t) => {
   await t.test('basic calculation without discount or tax', () => {
@@ -335,5 +335,52 @@ test('Rate Limiter: createTokenBucketLimiter', async (t) => {
     assert.throws(() => limiter.allow('tenant_a', 0), /cost must be a positive integer/);
     assert.throws(() => limiter.getRemaining(''), /tenantId must be a non-empty string/);
     assert.throws(() => limiter.reset(''), /tenantId must be a non-empty string/);
+  });
+});
+
+test('Rate Limiter: computeLatencyPercentiles', async (t) => {
+  await t.test('computes percentiles correctly with deterministic nearest-rank indexing without mutation', () => {
+    const samples = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+    const samplesCopy = [...samples];
+    const result = computeLatencyPercentiles(samples);
+
+    // Verify no mutation
+    assert.deepEqual(samples, samplesCopy);
+
+    assert.deepEqual(result, {
+      count: 10,
+      p50: 50,  // rank = ceil(50/100 * 10) = 5 -> index 4 -> 50
+      p95: 100, // rank = ceil(95/100 * 10) = 10 -> index 9 -> 100
+      p99: 100, // rank = ceil(99/100 * 10) = 10 -> index 9 -> 100
+    });
+  });
+
+  await t.test('computes percentiles on single element and unsorted arrays', () => {
+    const result = computeLatencyPercentiles([42]);
+    assert.deepEqual(result, {
+      count: 1,
+      p50: 42,
+      p95: 42,
+      p99: 42,
+    });
+
+    const unsorted = [5, 1, 3, 2, 4];
+    const resUnsorted = computeLatencyPercentiles(unsorted);
+    assert.deepEqual(resUnsorted, {
+      count: 5,
+      p50: 3,
+      p95: 5,
+      p99: 5,
+    });
+  });
+
+  await t.test('validates inputs', () => {
+    assert.throws(() => computeLatencyPercentiles([]), /samplesMs must be a non-empty array/);
+    assert.throws(() => computeLatencyPercentiles(null), /samplesMs must be a non-empty array/);
+    assert.throws(() => computeLatencyPercentiles('not an array'), /samplesMs must be a non-empty array/);
+    assert.throws(() => computeLatencyPercentiles([10, -1]), /samplesMs must contain only non-negative finite numbers/);
+    assert.throws(() => computeLatencyPercentiles([10, NaN]), /samplesMs must contain only non-negative finite numbers/);
+    assert.throws(() => computeLatencyPercentiles([10, Infinity]), /samplesMs must contain only non-negative finite numbers/);
+    assert.throws(() => computeLatencyPercentiles([10, '20']), /samplesMs must contain only non-negative finite numbers/);
   });
 });

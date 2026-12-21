@@ -50,7 +50,8 @@
     "targetFile": "packages/ledger-service/src/rate-limiter.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Export computeLatencyPercentiles(samplesMs) in packages/ledger-service/src/rate-limiter.mjs accepting a non-empty array of non-negative finite numbers and returning { count, p50, p95, p99 } using deterministic nearest-rank percentile indexing without mutating the input array. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-21T00:58:11.919Z"
   },
   {
     "id": "T-007",
