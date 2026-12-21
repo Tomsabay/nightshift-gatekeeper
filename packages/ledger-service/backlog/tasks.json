@@ -41,7 +41,8 @@
     "targetFile": "packages/ledger-service/src/webhook-retry.mjs",
     "testFile": "test/ledger-service.test.mjs",
     "prompt": "Export summarizeDeliveryBatch(outcomes) in packages/ledger-service/src/webhook-retry.mjs accepting an array of outcome strings ('delivered' | 'retry' | 'dead_letter') and returning { total, delivered, retry, deadLetter, successRate } where successRate is rounded to 4 decimal places (0 if empty). Throw RangeError for non-array or unknown outcome values. Keep cognitive complexity <= 10 and zero SonarQube issues. Add thorough unit tests (>=95% line coverage) in test/ledger-service.test.mjs and run npm test to verify.",
-    "status": "open"
+    "status": "done",
+    "completedAt": "2026-12-21T00:00:42.114Z"
   },
   {
     "id": "T-006",

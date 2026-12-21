@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { calculateInvoiceTotal, computeIdempotencyKey, applyCreditNote, formatInvoiceCsvRow } from '../packages/ledger-service/src/invoice-calculator.mjs';
-import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh } from '../packages/ledger-service/src/webhook-retry.mjs';
+import { computeBackoffMs, classifyDeliveryOutcome, verifyWebhookSignature, isWebhookTimestampFresh, summarizeDeliveryBatch } from '../packages/ledger-service/src/webhook-retry.mjs';
 import { createTokenBucketLimiter } from '../packages/ledger-service/src/rate-limiter.mjs';
 
 test('Invoice Calculator: calculateInvoiceTotal', async (t) => {
@@ -205,6 +205,41 @@ test('Webhook Retry: isWebhookTimestampFresh', async (t) => {
     assert.throws(() => isWebhookTimestampFresh(1000, 1200, '300'), /toleranceSec must be a non-negative finite number/);
     assert.throws(() => isWebhookTimestampFresh(1000, 1200, -1), /toleranceSec must be a non-negative finite number/);
     assert.throws(() => isWebhookTimestampFresh(1000, 1200, NaN), /toleranceSec must be a non-negative finite number/);
+  });
+});
+
+test('Webhook Retry: summarizeDeliveryBatch', async (t) => {
+  await t.test('summarizes empty and various batch outcomes correctly', () => {
+    assert.deepEqual(summarizeDeliveryBatch([]), {
+      total: 0,
+      delivered: 0,
+      retry: 0,
+      deadLetter: 0,
+      successRate: 0,
+    });
+
+    const outcomes = ['delivered', 'delivered', 'retry', 'dead_letter', 'delivered'];
+    const summary = summarizeDeliveryBatch(outcomes);
+    assert.deepEqual(summary, {
+      total: 5,
+      delivered: 3,
+      retry: 1,
+      deadLetter: 1,
+      successRate: 0.6000,
+    });
+  });
+
+  await t.test('rounds successRate to 4 decimal places', () => {
+    // 1 delivered out of 3 total = 0.333333... -> 0.3333
+    const summary = summarizeDeliveryBatch(['delivered', 'retry', 'dead_letter']);
+    assert.equal(summary.successRate, 0.3333);
+  });
+
+  await t.test('throws RangeError for non-array or unknown outcome values', () => {
+    assert.throws(() => summarizeDeliveryBatch(null), RangeError);
+    assert.throws(() => summarizeDeliveryBatch({}), RangeError);
+    assert.throws(() => summarizeDeliveryBatch('delivered'), RangeError);
+    assert.throws(() => summarizeDeliveryBatch(['delivered', 'unknown_status']), RangeError);
   });
 });
 
